@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>SAPECA AUX</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+
+<style>
+:root{
+  --pink:#ff1fa3;
+  --red:#ff355c;
+  --green:#3dff75;
+  --radius:16px;
+  --glow:0 0 18px rgba(255,31,163,.9);
+}
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff}
+
+body{
+  background:
+    radial-gradient(circle at 25% 20%,#2a001a,transparent 40%),
+    radial-gradient(circle at 80% 40%,#0a0030,transparent 45%),
+    radial-gradient(circle at center,#000,#000 70%);
+}
+
+canvas{position:fixed;inset:0;z-index:0}
+
+#login{
+  position:fixed;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.92);z-index:10
+}
+.login-box{
+  width:320px;
+  padding:18px;
+  border:2px solid var(--pink);
+  border-radius:var(--radius);
+  box-shadow:var(--glow);
+  text-align:center
+}
+.login-box input{
+  width:100%;
+  padding:10px;
+  margin-bottom:8px;
+  background:#000;
+  border:1px solid var(--pink);
+  border-radius:12px;
+  color:#fff;
+  text-align:center
+}
+
+.neon-btn{
+  position:relative;
+  width:100%;
+  padding:9px;
+  margin:6px 0;
+  background:#000;
+  border:3px solid var(--pink);
+  border-radius:14px;
+  color:#fff;
+  font-weight:bold;
+  overflow:hidden;
+}
+.neon-btn:before{
+  content:"";
+  position:absolute;
+  inset:-2px;
+  border-radius:16px;
+  background:conic-gradient(from 0deg,transparent, var(--pink), transparent);
+  animation:spin 2.5s linear infinite;
+}
+.neon-btn span{
+  position:relative;
+  z-index:1;
+}
+
+@keyframes spin{
+  to{transform:rotate(360deg)}
+}
+
+.small{
+  font-size:11px;
+  opacity:.85;
+  margin-top:4px
+}
+.locked{color:var(--red)}
+
+#app{
+  display:none;
+  position:relative;
+  z-index:1;
+  height:100%;
+  align-items:center;
+  justify-content:center
+}
+.container{
+  width:300px;
+  height:430px;
+  padding:12px;
+  background:linear-gradient(180deg,#14000a,#000);
+  border:2px solid var(--pink);
+  border-radius:var(--radius);
+  box-shadow:var(--glow);
+  display:flex;
+  flex-direction:column
+}
+.title{
+  text-align:center;
+  color:var(--pink);
+  font-weight:900;
+  letter-spacing:2px;
+  margin-bottom:4px
+}
+.status{
+  text-align:center;
+  font-size:12px;
+  margin-bottom:4px
+}
+.status span{color:#ff3b3b;font-weight:bold}
+.status.online span{color:var(--green)}
+
+.days{
+  text-align:center;
+  font-size:11px;
+  color:var(--red);
+  margin-bottom:6px;
+}
+
+.console{
+  flex:1;
+  background:#000;
+  border:1px solid #222;
+  border-radius:12px;
+  padding:8px;
+  font-family:monospace;
+  font-size:11px;
+  color:#ff4d4d;
+  overflow:hidden
+}
+.footer{
+  text-align:center;
+  font-size:11px;
+  margin-top:6px
+}
+.footer a{color:var(--pink);text-decoration:none}
+.green{color:var(--green)}
+</style>
+</head>
+
+<body oncontextmenu="return false">
+
+<canvas id="fx"></canvas>
+
+<div id="login">
+  <div class="login-box">
+    <input type="password" id="key" placeholder="KEY">
+    <button class="neon-btn" onclick="login()"><span>ENTRAR</span></button>
+    <button class="neon-btn" onclick="getKey()"><span>🔑 ADQUIRIR LLAVE</span></button>
+    <div class="small" id="attempts">INTENTOS: 0 / 3</div>
+    <div class="small" id="loginInfo"></div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="container">
+    <div class="title">SAPECA AUX</div>
+
+    <div class="status" id="status">STATUS: <span>OFFLINE</span></div>
+    <div class="days" id="days"></div>
+
+    <button class="neon-btn" onclick="inject()"><span>INJECTAR ARCHIVOS</span></button>
+
+    <div class="console" id="log"></div>
+
+    <div class="footer">
+      TikTok • <a href="https://www.tiktok.com/@crxzzpxrtillo" target="_blank">@crxzzpxrtillo</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const PASSWORD="XT7";
+const EXPIRY=new Date("2026-02-17T23:59:59");
+let fails=0;
+
+function login(){
+  if(new Date()>EXPIRY){
+    document.body.innerHTML="<h2 style='text-align:center;margin-top:40vh'>ACCESO EXPIRADO</h2>";
+    return;
+  }
+  if(fails>=3){
+    document.getElementById("loginInfo").innerText="LOGIN BLOQUEADO";
+    document.getElementById("loginInfo").className="small locked";
+    return;
+  }
+  if(document.getElementById("key").value===PASSWORD){
+    document.getElementById("login").style.display="none";
+    document.getElementById("app").style.display="flex";
+    document.getElementById("days").innerText=
+      "DÍAS RESTANTES: "+Math.max(0,Math.ceil((EXPIRY-new Date())/86400000));
+  }else{
+    fails++;
+    document.getElementById("attempts").innerText=`INTENTOS: ${fails} / 3`;
+    document.getElementById("loginInfo").innerText="KEY INCORRECTA";
+  }
+}
+
+function getKey(){
+  window.open("https://www.tiktok.com/@crxzzpxrtillo","_blank");
+}
+
+function rand(n){
+  const c="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*";
+  return Array.from({length:n},()=>c[Math.floor(Math.random()*c.length)]).join("");
+}
+
+function inject(){
+  if(navigator.vibrate) navigator.vibrate(200);
+  const st=document.getElementById("status");
+  st.classList.add("online");
+  st.innerHTML="STATUS: <span>ONLINE</span>";
+
+  const log=document.getElementById("log");
+  log.innerHTML="";
+  let i=0;
+  const t=setInterval(()=>{
+    if(i<8){
+      log.innerHTML+=`[OK] com.dts.freefireth → ${rand(14)}<br>`;
+      i++;
+    }else{
+      log.innerHTML+="<span class='green'>[SUCCESS] READY</span>";
+      clearInterval(t);
+      setTimeout(()=>{
+        window.location.href="intent://#Intent;package=com.dts.freefireth;end";
+      },3000);
+    }
+  },180);
+}
+
+const c=document.getElementById("fx"),x=c.getContext("2d");
+function resize(){c.width=innerWidth;c.height=innerHeight}
+resize();window.onresize=resize;
+let p=[...Array(60)].map(()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*2+.5,s:Math.random()*.6+.2}));
+(function draw(){
+  x.clearRect(0,0,c.width,c.height);
+  x.fillStyle="rgba(255,255,255,.8)";
+  p.forEach(o=>{
+    o.y-=o.s;if(o.y<0)o.y=c.height;
+    x.beginPath();x.arc(o.x,o.y,o.r,0,6.28);x.fill();
+  });
+  requestAnimationFrame(draw);
+})();
+</script>
+
+</body>
+</html>
